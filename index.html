@@ -1,0 +1,1190 @@
+<!DOCTYPE html>
+<html lang="pt-BR" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>You.tec — Soluções Digitais</title>
+
+  <!-- Fonte Inter via Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS via CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+          },
+          colors: {
+            darkbase: '#131926',
+            darkcard: '#192132',
+            darkhover: '#1f293d',
+            darkborder: '#263147',
+          },
+          animation: {
+            'float': 'float 6s ease-in-out infinite',
+            'float-delayed': 'float 6s ease-in-out 2.5s infinite',
+          },
+          keyframes: {
+            float: {
+              '0%, 100%': { transform: 'translateY(0px)' },
+              '50%': { transform: 'translateY(-10px)' },
+            }
+          }
+        }
+      }
+    }
+  </script>
+
+  <!-- Vue.js 3 via CDN -->
+  <script src="https://unpkg.com/vue@3/dist/vue.global.prod.js"></script>
+</head>
+<body class="bg-[#131926] text-white font-sans antialiased overflow-x-hidden selection:bg-blue-600 selection:text-white">
+  <div id="app" class="min-h-screen flex flex-col relative">
+
+    <!-- ==================== CABEÇALHO (NAVBAR FIXA) ==================== -->
+    <header
+      :class="[
+        'fixed top-0 inset-x-0 z-40 transition-all duration-300',
+        isScrolled
+          ? 'bg-[#131926]/95 backdrop-blur-md border-b border-[#263147] py-3.5 shadow-xl shadow-black/25'
+          : 'bg-transparent py-6'
+      ]"
+    >
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex items-center justify-between">
+        <!-- Logo You. tec -->
+        <a href="#home" class="flex items-center gap-2.5 group focus:outline-none">
+          <div class="w-9 h-9 rounded-xl bg-blue-600/15 border border-blue-500/30 flex items-center justify-center group-hover:bg-blue-600/25 transition">
+            <svg class="w-5 h-5 text-blue-500" viewBox="0 0 24 24" fill="none">
+              <circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="2" stroke-dasharray="14 6" />
+              <circle cx="12" cy="12" r="4" fill="currentColor" />
+            </svg>
+          </div>
+          <span class="text-2xl font-extrabold tracking-tight text-white">
+            <span class="text-blue-500">You.</span> <span class="font-semibold text-white">tec</span>
+          </span>
+        </a>
+
+        <!-- Menu Desktop -->
+        <nav class="hidden md:flex items-center gap-8">
+          <a
+            v-for="item in navLinks"
+            :key="item.href"
+            :href="item.href"
+            class="text-sm font-medium text-slate-300 hover:text-white transition-colors relative py-1 after:content-[''] after:absolute after:left-0 after:bottom-0 after:w-0 after:h-0.5 after:bg-blue-500 hover:after:w-full after:transition-all"
+          >
+            {{ item.label }}
+          </a>
+        </nav>
+
+        <!-- Botão Menu Mobile -->
+        <button
+          @click="mobileMenuOpen = !mobileMenuOpen"
+          type="button"
+          aria-label="Abrir menu"
+          class="md:hidden p-2.5 rounded-xl bg-[#192132] border border-[#263147] text-slate-200 hover:text-white hover:border-blue-500/50 transition cursor-pointer"
+        >
+          <svg v-if="!mobileMenuOpen" class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16" />
+          </svg>
+          <svg v-else class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <!-- Menu Mobile Dropdown -->
+      <transition
+        enter-active-class="transition duration-200 ease-out"
+        enter-from-class="opacity-0 -translate-y-2"
+        enter-to-class="opacity-100 translate-y-0"
+        leave-active-class="transition duration-150 ease-in"
+        leave-from-class="opacity-100 translate-y-0"
+        leave-to-class="opacity-0 -translate-y-2"
+      >
+        <div
+          v-if="mobileMenuOpen"
+          class="md:hidden bg-[#192132] border-b border-[#263147] px-4 pt-3 pb-5 space-y-2 shadow-2xl"
+        >
+          <a
+            v-for="item in navLinks"
+            :key="item.href"
+            :href="item.href"
+            @click="mobileMenuOpen = false"
+            class="block px-4 py-3 rounded-xl text-base font-medium text-slate-200 hover:bg-[#131926] hover:text-blue-400 transition"
+          >
+            {{ item.label }}
+          </a>
+          <div class="pt-2">
+            <button
+              @click="mobileMenuOpen = false; openContactModal()"
+              class="w-full py-3 px-4 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-semibold text-sm transition shadow-lg shadow-blue-600/25 cursor-pointer"
+            >
+              Começar agora
+            </button>
+          </div>
+        </div>
+      </transition>
+    </header>
+
+    <main class="flex-1">
+      <!-- ==================== SEÇÃO HERO ==================== -->
+      <section id="home" class="relative pt-32 pb-20 lg:pt-40 lg:pb-28 overflow-hidden">
+        <!-- Brilhos radiais sutis via Tailwind -->
+        <div class="pointer-events-none absolute -top-24 -left-24 w-96 h-96 bg-blue-600/15 rounded-full blur-3xl"></div>
+        <div class="pointer-events-none absolute top-1/3 right-0 w-[28rem] h-[28rem] bg-blue-700/10 rounded-full blur-3xl"></div>
+
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-8 items-center">
+            
+            <!-- Coluna Esquerda: Textos, Botões e Indicador -->
+            <div class="lg:col-span-7 space-y-6 text-center lg:text-left">
+              <!-- Tag Superior -->
+              <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-blue-600/15 border border-blue-500/30 text-blue-400 text-sm font-semibold">
+                <span class="w-2 h-2 rounded-full bg-blue-500 animate-pulse"></span>
+                Soluções digitais
+              </div>
+
+              <!-- Título Principal -->
+              <h1 class="text-4xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight text-white leading-[1.12]">
+                Construindo experiências digitais que <span class="text-blue-500">conectam</span>
+              </h1>
+
+              <!-- Subtítulo -->
+              <p class="text-base sm:text-lg text-slate-400 max-w-2xl mx-auto lg:mx-0 leading-relaxed">
+                Sistemas Web Sites, Apps, Marcas com performance e design com a sua identidade.
+              </p>
+
+              <!-- Botões CTA -->
+              <div class="pt-2 flex flex-col sm:flex-row items-center justify-center lg:justify-start gap-4">
+                <button
+                  @click="openContactModal()"
+                  class="w-full sm:w-auto px-7 py-3.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-semibold text-sm sm:text-base transition-all duration-200 shadow-lg shadow-blue-600/30 hover:shadow-blue-600/50 hover:-translate-y-0.5 cursor-pointer"
+                >
+                  Começar agora
+                </button>
+                <a
+                  href="#portfolio"
+                  class="w-full sm:w-auto px-7 py-3.5 rounded-xl bg-[#192132] hover:bg-[#1f293d] text-white border border-[#263147] hover:border-blue-500/50 font-semibold text-sm sm:text-base transition-all duration-200 text-center"
+                >
+                  Ver portfólio
+                </a>
+              </div>
+
+              <!-- Indicador "Veja mais ↓" -->
+              <div class="pt-4">
+                <a
+                  href="#servicos"
+                  class="inline-flex items-center gap-2 text-xs sm:text-sm font-medium text-slate-400 hover:text-blue-400 transition group"
+                >
+                  <span>Veja mais</span>
+                  <span class="w-6 h-6 rounded-full bg-[#192132] border border-[#263147] flex items-center justify-center group-hover:border-blue-500 group-hover:translate-y-0.5 transition">
+                    ↓
+                  </span>
+                </a>
+              </div>
+            </div>
+
+            <!-- Coluna Direita: Arte Abstrata Orbital Azul & Escura + Cards de Métricas -->
+            <div class="lg:col-span-5 flex items-center justify-center relative">
+              <div class="relative w-80 h-80 sm:w-[26rem] sm:h-[26rem] flex items-center justify-center">
+                <!-- Arte Orbital SVG -->
+                <svg viewBox="0 0 400 400" class="w-full h-full drop-shadow-2xl animate-float">
+                  <defs>
+                    <linearGradient id="heroBlueArc" x1="0%" y1="0%" x2="100%" y2="100%">
+                      <stop offset="0%" stop-color="#3b82f6" />
+                      <stop offset="100%" stop-color="#1d4ed8" />
+                    </linearGradient>
+                  </defs>
+
+                  <!-- Arcos crescentes azuis -->
+                  <path
+                    d="M 75 295 A 155 155 0 0 1 325 105 A 135 135 0 0 0 95 275 Z"
+                    fill="url(#heroBlueArc)"
+                    opacity="0.95"
+                  />
+                  <path
+                    d="M 45 235 A 165 165 0 0 1 255 48 A 148 148 0 0 0 65 220 Z"
+                    fill="#2563eb"
+                    opacity="0.7"
+                  />
+
+                  <!-- Órbitas escuras -->
+                  <circle cx="205" cy="205" r="130" fill="none" stroke="#263147" stroke-width="3" />
+                  <circle cx="205" cy="205" r="102" fill="none" stroke="#2563eb" stroke-width="2" stroke-dasharray="14 10" opacity="0.6" />
+                  <circle cx="205" cy="205" r="74" fill="#192132" stroke="#263147" stroke-width="2" />
+
+                  <!-- Nós / Esferas orbitais -->
+                  <circle cx="95" cy="145" r="10" fill="#263147" />
+                  <circle cx="322" cy="188" r="16" fill="#1f293d" />
+                  <circle cx="305" cy="252" r="22" fill="#2563eb" />
+                  <circle cx="132" cy="295" r="24" fill="#192132" stroke="#263147" stroke-width="2" />
+
+                  <!-- Marca Central -->
+                  <circle cx="205" cy="205" r="34" fill="url(#heroBlueArc)" opacity="0.18" />
+                  <text x="205" y="201" text-anchor="middle" fill="#ffffff" font-family="Inter, sans-serif" font-weight="800" font-size="22">
+                    You.tec
+                  </text>
+                  <text x="205" y="220" text-anchor="middle" fill="#94a3b8" font-family="Inter, sans-serif" font-weight="500" font-size="10" letter-spacing="1.5">
+                    DIGITAL STUDIO
+                  </text>
+                </svg>
+
+                <!-- Card Flutuante 1: 5 Anos de experiência -->
+                <div class="absolute -left-2 sm:-left-6 top-6 bg-[#192132]/95 backdrop-blur border border-[#263147] hover:border-blue-500/50 px-4 py-3 rounded-2xl shadow-2xl transition animate-float">
+                  <div class="text-2xl sm:text-3xl font-extrabold text-blue-500 leading-none">5</div>
+                  <div class="text-xs font-medium text-slate-300 mt-1">Anos de experiência</div>
+                </div>
+
+                <!-- Card Flutuante 2: 15+ Clientes -->
+                <div class="absolute -right-2 sm:-right-4 top-16 bg-[#192132]/95 backdrop-blur border border-[#263147] hover:border-blue-500/50 px-4 py-3 rounded-2xl shadow-2xl transition animate-float-delayed">
+                  <div class="text-2xl sm:text-3xl font-extrabold text-blue-500 leading-none">15+</div>
+                  <div class="text-xs font-medium text-slate-300 mt-1">Clientes</div>
+                </div>
+
+                <!-- Card Flutuante 3: 50+ Projetos -->
+                <div class="absolute right-4 sm:right-2 bottom-4 bg-[#192132]/95 backdrop-blur border border-[#263147] hover:border-blue-500/50 px-5 py-3 rounded-2xl shadow-2xl transition animate-float">
+                  <div class="text-2xl sm:text-3xl font-extrabold text-blue-500 leading-none">50+</div>
+                  <div class="text-xs font-medium text-slate-300 mt-1">Projetos</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== SEÇÃO NOSSOS SERVIÇOS ==================== -->
+      <section id="servicos" class="py-20 lg:py-28 bg-[#192132]/35 border-t border-[#263147]/60">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <!-- Cabeçalho da Seção -->
+          <div class="text-center max-w-2xl mx-auto mb-16">
+            <h2 class="text-3xl sm:text-4xl font-bold text-white tracking-tight">
+              Nossos Serviços
+            </h2>
+            <p class="mt-4 text-slate-400 text-base sm:text-lg">
+              Temos serviços especializados para atender às necessidades do seu negócio.
+            </p>
+          </div>
+
+          <!-- Grid Responsivo com os 5 Cards via v-for -->
+          <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 lg:gap-8">
+            <div
+              v-for="service in services"
+              :key="service.id"
+              class="bg-[#192132] hover:bg-[#1f293d] border border-[#263147] hover:border-blue-500/50 rounded-2xl p-8 text-center flex flex-col items-center justify-center transition-all duration-300 hover:-translate-y-1.5 shadow-lg shadow-black/15 group"
+            >
+              <!-- Ícone SVG Personalizado em Azul -->
+              <div class="w-16 h-16 rounded-2xl bg-[#131926] border border-[#263147] flex items-center justify-center mb-6 group-hover:scale-110 transition-transform duration-300">
+                <!-- 1. Web Apps -->
+                <svg v-if="service.icon === 'hexagon'" class="w-9 h-9" viewBox="0 0 40 40" fill="none">
+                  <path d="M20 4L34 12V28L20 36L6 28V12L20 4Z" fill="#1e3a8a" stroke="#2563eb" stroke-width="2.5" />
+                  <path d="M20 13L26 16.5V23.5L20 27L14 23.5V16.5L20 13Z" fill="#3b82f6" />
+                </svg>
+
+                <!-- 2. Consultorias -->
+                <svg v-else-if="service.icon === 'layers'" class="w-9 h-9" viewBox="0 0 40 40" fill="none">
+                  <path d="M20 27L7 20L20 13L33 20L20 27Z" fill="#1e3a8a" opacity="0.65" />
+                  <path d="M20 22L7 15L20 8L33 15L20 22Z" fill="#1d4ed8" opacity="0.85" />
+                  <path d="M20 17L7 10L20 3L33 10L20 17Z" fill="#3b82f6" />
+                  <path d="M7 26L20 33L33 26" stroke="#2563eb" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" />
+                </svg>
+
+                <!-- 3. Design -->
+                <svg v-else-if="service.icon === 'design'" class="w-9 h-9" viewBox="0 0 40 40" fill="none">
+                  <path d="M8 22C8 15.3726 13.3726 10 20 10V22H8Z" fill="#3b82f6" />
+                  <path d="M32 18C32 24.6274 26.6274 30 20 30V18H32Z" fill="#1d4ed8" />
+                  <circle cx="14" cy="11" r="3" fill="#60a5fa" />
+                  <line x1="11" y1="31" x2="29" y2="13" stroke="#3b82f6" stroke-width="3" stroke-linecap="round" />
+                </svg>
+
+                <!-- 4. APIs, Integrações e Banco de dados -->
+                <svg v-else-if="service.icon === 'cloud-api'" class="w-9 h-9" viewBox="0 0 40 40" fill="none">
+                  <path d="M13 24H29C32.3137 24 35 21.3137 35 18C35 14.88 32.618 12.316 29.57 12.027C28.48 8.535 25.235 6 21.4 6C16.76 6 13 9.76 13 14.4C13 14.62 13.01 14.84 13.025 15.055C10.22 15.52 8 17.96 8 20.9C8 22.61 9.39 24 11.1 24H13Z" fill="#1d4ed8" />
+                  <circle cx="12" cy="13" r="4.5" fill="#131926" stroke="#3b82f6" stroke-width="2.2" />
+                  <circle cx="12" cy="13" r="1.5" fill="#60a5fa" />
+                  <line x1="15" y1="24" x2="15" y2="32" stroke="#2563eb" stroke-width="2" />
+                  <line x1="21" y1="24" x2="21" y2="34" stroke="#3b82f6" stroke-width="2" />
+                  <line x1="27" y1="24" x2="27" y2="32" stroke="#2563eb" stroke-width="2" />
+                  <circle cx="15" cy="32" r="2.2" fill="#3b82f6" />
+                  <circle cx="21" cy="34" r="2.2" fill="#60a5fa" />
+                  <circle cx="27" cy="32" r="2.2" fill="#3b82f6" />
+                </svg>
+
+                <!-- 5. Midias Sociais -->
+                <svg v-else class="w-9 h-9" viewBox="0 0 40 40" fill="none">
+                  <circle cx="28" cy="10" r="4.5" fill="#3b82f6" />
+                  <circle cx="11" cy="20" r="4.5" fill="#1d4ed8" stroke="#3b82f6" stroke-width="2" />
+                  <circle cx="28" cy="30" r="4.5" fill="#3b82f6" />
+                  <line x1="15" y1="18" x2="24" y2="12" stroke="#60a5fa" stroke-width="2.4" />
+                  <line x1="15" y1="22" x2="24" y2="28" stroke="#60a5fa" stroke-width="2.4" />
+                </svg>
+              </div>
+
+              <!-- Título do Serviço -->
+              <h3 class="text-xl font-bold text-white mb-3">
+                {{ service.title }}
+              </h3>
+
+              <!-- Descrição -->
+              <p class="text-sm text-slate-400 leading-relaxed max-w-xs">
+                {{ service.description }}
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== SEÇÃO PORTFÓLIO ==================== -->
+      <section id="portfolio" class="py-20 lg:py-28 border-t border-[#263147]/60">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <!-- Cabeçalho da Seção -->
+          <div class="flex flex-col md:flex-row md:items-end justify-between mb-12 gap-6">
+            <div>
+              <span class="inline-block text-sm font-semibold text-blue-500 uppercase tracking-wider mb-2">
+                Portfólio
+              </span>
+              <h2 class="text-3xl sm:text-4xl font-bold text-white tracking-tight">
+                Conheça nosso projetos
+              </h2>
+              <p class="mt-3 text-slate-400 text-base max-w-2xl">
+                Veja como podemos transformar suas ideias em realidade. Ou utilize nossos projetos já criados.
+              </p>
+            </div>
+
+            <!-- Filtro de Categoria -->
+            <div class="flex flex-wrap gap-2">
+              <button
+                v-for="cat in portfolioCategories"
+                :key="cat"
+                @click="selectedCategory = cat"
+                :class="[
+                  'px-4 py-2 rounded-xl text-xs sm:text-sm font-medium transition cursor-pointer',
+                  selectedCategory === cat
+                    ? 'bg-blue-600 text-white shadow-md shadow-blue-600/25'
+                    : 'bg-[#192132] text-slate-400 hover:text-white border border-[#263147]'
+                ]"
+              >
+                {{ cat }}
+              </button>
+            </div>
+          </div>
+
+          <!-- Grid com os 5 Projetos via v-for -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 lg:gap-8">
+            <article
+              v-for="project in filteredProjects"
+              :key="project.id"
+              @click="openDetailModal(project, 'project')"
+              class="bg-[#192132] border border-[#263147] hover:border-blue-500/60 rounded-2xl overflow-hidden cursor-pointer group transition-all duration-300 hover:-translate-y-1.5 shadow-lg shadow-black/20 flex flex-col"
+            >
+              <!-- Banner Visual de cada Projeto -->
+              <div class="h-48 w-full relative overflow-hidden flex items-center justify-center p-6 border-b border-[#263147]" :class="project.bannerBg">
+                <!-- 1. Shop.You -->
+                <div v-if="project.bannerType === 'shopyou'" class="text-center">
+                  <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-blue-500/20 text-blue-300 text-[11px] font-semibold mb-2">
+                    E-COMMERCE
+                  </div>
+                  <div class="text-3xl font-black tracking-widest text-white">
+                    SHOP <span class="text-blue-400">YOU</span>
+                  </div>
+                  <div class="mt-2 flex justify-center gap-1.5">
+                    <span class="w-8 h-1 rounded-full bg-blue-500"></span>
+                    <span class="w-3 h-1 rounded-full bg-slate-500"></span>
+                  </div>
+                </div>
+
+                <!-- 2. Card.You (Card.tec) -->
+                <div v-else-if="project.bannerType === 'cardyou'" class="text-center">
+                  <div class="w-12 h-12 mx-auto mb-2 rounded-xl bg-blue-600/25 border border-blue-400/40 flex items-center justify-center text-blue-300">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H5a2 2 0 00-2 2v9a2 2 0 002 2h14a2 2 0 002-2V8a2 2 0 00-2-2h-5m-4 0V5a2 2 0 114 0v1m-4 0a2 2 0 104 0m-5 8a2 2 0 100-4 2 2 0 000 4zm0 0c1.306 0 2.417.835 2.83 2M9 14a3.001 3.001 0 00-2.83 2M15 11h3m-3 4h2" />
+                    </svg>
+                  </div>
+                  <div class="text-2xl font-extrabold text-white tracking-tight">
+                    Card<span class="text-blue-400">.tec</span>
+                  </div>
+                </div>
+
+                <!-- 3. Start You (Start tec) -->
+                <div v-else-if="project.bannerType === 'startyou'" class="text-center">
+                  <div class="flex items-center justify-center gap-1.5 mb-3">
+                    <span class="w-2.5 h-2.5 rounded-full bg-rose-400/80"></span>
+                    <span class="w-2.5 h-2.5 rounded-full bg-amber-400/80"></span>
+                    <span class="w-2.5 h-2.5 rounded-full bg-emerald-400/80"></span>
+                  </div>
+                  <div class="text-2xl font-extrabold text-white">
+                    Start <span class="px-2 py-0.5 rounded-md bg-blue-600 text-white text-lg">tec</span>
+                  </div>
+                </div>
+
+                <!-- 4. Teste Tudo (Teste tudo) -->
+                <div v-else-if="project.bannerType === 'testetudo'" class="text-center">
+                  <div class="inline-flex items-center gap-2 text-blue-400 mb-2">
+                    <svg class="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 3v2m6-2v2M9 19v2m6-2v2M5 9H3m2 6H3m18-6h-2m2 6h-2M7 19h10a2 2 0 002-2V7a2 2 0 00-2-2H7a2 2 0 00-2 2v10a2 2 0 002 2zM9 9h6v6H9V9z" />
+                    </svg>
+                  </div>
+                  <div class="text-2xl font-extrabold text-white tracking-tight">
+                    Teste <span class="text-blue-400">tudo</span>
+                  </div>
+                </div>
+
+                <!-- 5. Phelipe Curty -->
+                <div v-else-if="project.bannerType === 'phelipe'" class="relative w-full h-full flex items-center justify-center">
+                  <svg viewBox="0 0 260 180" class="w-56 h-40">
+                    <path d="M 45 145 A 95 95 0 0 1 205 35 A 80 80 0 0 0 60 132 Z" fill="#2563eb" />
+                    <circle cx="135" cy="92" r="66" fill="none" stroke="#263147" stroke-width="2.5" />
+                    <circle cx="135" cy="92" r="50" fill="none" stroke="#1e293b" stroke-width="2" />
+                    <circle cx="62" cy="65" r="7" fill="#334155" />
+                    <circle cx="204" cy="84" r="10" fill="#263147" />
+                    <circle cx="192" cy="126" r="14" fill="#2563eb" />
+                    <circle cx="84" cy="142" r="17" fill="#1f293d" />
+                    <text x="135" y="88" text-anchor="middle" fill="#ffffff" font-family="Inter, sans-serif" font-weight="800" font-size="20">
+                      Phelipe
+                    </text>
+                    <text x="135" y="110" text-anchor="middle" fill="#ffffff" font-family="Inter, sans-serif" font-weight="800" font-size="20">
+                      Curty
+                    </text>
+                  </svg>
+                </div>
+
+                <!-- Badge Hover -->
+                <div class="absolute top-3 right-3 opacity-0 group-hover:opacity-100 transition-opacity bg-[#131926]/90 border border-[#263147] text-xs font-medium text-blue-400 px-2.5 py-1 rounded-lg">
+                  Ver detalhes
+                </div>
+              </div>
+
+              <!-- Conteúdo do Card -->
+              <div class="p-6 flex-1 flex flex-col justify-between">
+                <div>
+                  <div class="flex items-center justify-between gap-2 mb-2">
+                    <h3 class="text-lg font-bold text-white group-hover:text-blue-400 transition-colors">
+                      {{ project.title }}
+                    </h3>
+                    <span class="text-[11px] font-medium px-2.5 py-0.5 rounded-full bg-[#131926] text-slate-400 border border-[#263147]">
+                      {{ project.category }}
+                    </span>
+                  </div>
+                  <p class="text-sm text-slate-400 leading-relaxed">
+                    {{ project.description }}
+                  </p>
+                </div>
+
+                <div class="mt-5 pt-4 border-t border-[#263147] flex items-center justify-between text-xs text-blue-400 font-semibold">
+                  <span>Explorar projeto</span>
+                  <span class="group-hover:translate-x-1 transition-transform">→</span>
+                </div>
+              </div>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== SEÇÃO BLOG E NOTÍCIAS ==================== -->
+      <section id="blog" class="py-20 lg:py-28 bg-[#192132]/35 border-t border-[#263147]/60">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <!-- Cabeçalho com "Blog e Notícias" e link "Ver mais →" -->
+          <div class="flex flex-col sm:flex-row sm:items-end justify-between mb-12 gap-4">
+            <div>
+              <span class="inline-block text-sm font-semibold text-blue-500 uppercase tracking-wider mb-2">
+                Conteúdo &amp; Tecnologia
+              </span>
+              <h2 class="text-3xl sm:text-4xl font-bold text-white tracking-tight">
+                Blog e Notícias
+              </h2>
+            </div>
+
+            <button
+              @click="showAllPosts = !showAllPosts"
+              class="inline-flex items-center gap-2 text-sm font-semibold text-blue-400 hover:text-blue-300 transition cursor-pointer self-start sm:self-auto"
+            >
+              <span>{{ showAllPosts ? 'Mostrar destaques' : 'Ver mais' }}</span>
+              <span>→</span>
+            </button>
+          </div>
+
+          <!-- Grid de Artigos via v-for -->
+          <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 lg:gap-8">
+            <article
+              v-for="post in visibleBlogPosts"
+              :key="post.id"
+              @click="openDetailModal(post, 'blog')"
+              class="bg-[#192132] border border-[#263147] hover:border-blue-500/60 rounded-2xl overflow-hidden cursor-pointer group transition-all duration-300 hover:-translate-y-1.5 shadow-lg shadow-black/20 flex flex-col"
+            >
+              <!-- Imagem com Fallback -->
+              <div class="h-48 w-full overflow-hidden relative bg-[#131926]">
+                <img
+                  :src="post.image"
+                  :alt="post.title"
+                  @error="handleImageError($event, post.fallbackText)"
+                  class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                  loading="lazy"
+                />
+                <div class="absolute inset-0 bg-gradient-to-t from-[#192132] via-transparent to-transparent opacity-80"></div>
+                <span class="absolute top-3 left-3 px-2.5 py-1 rounded-lg bg-[#131926]/90 backdrop-blur border border-[#263147] text-[11px] font-semibold text-blue-400">
+                  {{ post.tag }}
+                </span>
+              </div>
+
+              <!-- Corpo do Artigo -->
+              <div class="p-6 flex-1 flex flex-col justify-between">
+                <div>
+                  <h3 class="text-lg font-bold text-white group-hover:text-blue-400 transition-colors mb-2">
+                    {{ post.title }}
+                  </h3>
+                  <p class="text-sm text-slate-400 leading-relaxed">
+                    {{ post.excerpt }}
+                  </p>
+                </div>
+
+                <!-- Autor e Data -->
+                <div class="mt-6 pt-4 border-t border-[#263147] flex items-center justify-between text-xs text-slate-400">
+                  <div class="flex items-center gap-2">
+                    <span class="w-6 h-6 rounded-full bg-blue-600/20 border border-blue-500/40 text-blue-400 flex items-center justify-center font-bold text-[10px]">
+                      PC
+                    </span>
+                    <span class="font-medium text-slate-300">{{ post.author }}</span>
+                  </div>
+                  <time class="text-slate-400">{{ post.date }}</time>
+                </div>
+              </div>
+            </article>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- ==================== RODAPÉ (FOOTER) ==================== -->
+    <footer id="contato" class="bg-[#131926] border-t border-[#263147] pt-16 pb-10">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <!-- Colunas com Linhas Divisórias -->
+        <div class="grid grid-cols-1 md:grid-cols-3 divide-y md:divide-y-0 md:divide-x divide-[#263147] pb-12">
+          
+          <!-- Coluna 1: Logo "You.tec" e Detalhe Gráfico Orbital Azul -->
+          <div class="pb-8 md:pb-0 md:pr-8 flex flex-col items-start justify-between">
+            <div>
+              <a href="#home" class="inline-flex items-center gap-2 mb-4">
+                <span class="text-2xl font-extrabold tracking-tight text-white">
+                  <span class="text-blue-500">You.</span>tec
+                </span>
+              </a>
+              <p class="text-sm text-slate-400 max-w-xs leading-relaxed">
+                Sistemas Web, Sites, Apps e Design com performance e identidade para conectar o seu negócio.
+              </p>
+            </div>
+
+            <!-- Detalhe Gráfico Orbital Azul -->
+            <div class="mt-6">
+              <svg viewBox="0 0 180 120" class="w-40 h-28">
+                <path d="M 20 100 A 75 75 0 0 1 140 20 A 62 62 0 0 0 34 90 Z" fill="#2563eb" />
+                <circle cx="95" cy="65" r="46" fill="none" stroke="#263147" stroke-width="2" />
+                <circle cx="95" cy="65" r="32" fill="none" stroke="#192132" stroke-width="2" />
+                <circle cx="44" cy="44" r="6" fill="#3b82f6" />
+                <circle cx="142" cy="58" r="10" fill="#2563eb" />
+                <circle cx="128" cy="96" r="8" fill="#1d4ed8" />
+              </svg>
+            </div>
+          </div>
+
+          <!-- Coluna 2: "Fale conosco", Telefone, Email e Redes Sociais -->
+          <div class="py-8 md:py-0 md:px-10 flex flex-col justify-between">
+            <div>
+              <h3 class="text-lg font-bold text-white mb-5">Fale conosco</h3>
+              
+              <div class="space-y-4">
+                <div>
+                  <span class="block text-xs font-semibold uppercase tracking-wider text-slate-400">
+                    Telefone
+                  </span>
+                  <a
+                    href="tel:+5521986342478"
+                    class="text-base font-medium text-slate-200 hover:text-blue-400 transition mt-0.5 inline-block"
+                  >
+                    +55 (21) 98634-2478
+                  </a>
+                </div>
+
+                <div>
+                  <span class="block text-xs font-semibold uppercase tracking-wider text-slate-400">
+                    Email
+                  </span>
+                  <div class="flex items-center gap-2 mt-0.5">
+                    <a
+                      href="mailto:curtytech@gmail.com"
+                      class="text-base font-medium text-slate-200 hover:text-blue-400 transition"
+                    >
+                      curtytech@gmail.com
+                    </a>
+                    <button
+                      @click="copyEmail"
+                      title="Copiar e-mail"
+                      class="p-1.5 rounded-lg bg-[#192132] hover:bg-blue-600/30 border border-[#263147] text-slate-400 hover:text-blue-400 transition cursor-pointer"
+                    >
+                      <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" />
+                      </svg>
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Ícones de Redes Sociais (Facebook, Instagram, LinkedIn, WhatsApp, GitHub, YouTube) -->
+            <div class="mt-7 flex flex-wrap items-center gap-2.5">
+              <!-- Facebook -->
+              <a href="#contato" aria-label="Facebook" class="w-9 h-9 rounded-lg bg-[#192132] hover:bg-blue-600 border border-[#263147] hover:border-blue-500 text-slate-300 hover:text-white flex items-center justify-center transition">
+                <svg class="w-4 h-4 fill-current" viewBox="0 0 24 24"><path d="M14 13.5h2.5l1-4H14v-2c0-1.03 0-2 2-2h1.5V2.14c-.326-.043-1.557-.14-2.857-.14C11.928 2 10 3.657 10 6.7v2.8H7v4h3V22h4v-8.5z"/></svg>
+              </a>
+              <!-- Instagram -->
+              <a href="#contato" aria-label="Instagram" class="w-9 h-9 rounded-lg bg-[#192132] hover:bg-blue-600 border border-[#263147] hover:border-blue-500 text-slate-300 hover:text-white flex items-center justify-center transition">
+                <svg class="w-4 h-4 fill-current" viewBox="0 0 24 24"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z"/></svg>
+              </a>
+              <!-- LinkedIn -->
+              <a href="#contato" aria-label="LinkedIn" class="w-9 h-9 rounded-lg bg-[#192132] hover:bg-blue-600 border border-[#263147] hover:border-blue-500 text-slate-300 hover:text-white flex items-center justify-center transition">
+                <svg class="w-4 h-4 fill-current" viewBox="0 0 24 24"><path d="M19 3a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h14m-.5 15.5v-5.3a3.26 3.26 0 0 0-3.26-3.26c-.85 0-1.84.52-2.28 1.3v-1.11h-2.79v8.37h2.79v-4.93c0-.77.62-1.4 1.39-1.4a1.4 1.4 0 0 1 1.4 1.4v4.93h2.75M6.88 8.56a1.68 1.68 0 0 0 1.68-1.68c0-.93-.75-1.69-1.68-1.69a1.69 1.69 0 0 0-1.69 1.69c0 .93.76 1.68 1.69 1.68m1.39 9.94v-8.37H5.5v8.37h2.77z"/></svg>
+              </a>
+              <!-- WhatsApp -->
+              <a href="https://wa.me/5521986342478" target="_blank" rel="noopener noreferrer" aria-label="WhatsApp" class="w-9 h-9 rounded-lg bg-[#192132] hover:bg-blue-600 border border-[#263147] hover:border-blue-500 text-slate-300 hover:text-white flex items-center justify-center transition">
+                <svg class="w-4 h-4 fill-current" viewBox="0 0 24 24"><path d="M12.031 6.172c-3.181 0-5.767 2.586-5.768 5.766-.001 1.298.38 2.27 1.019 3.287l-.582 2.128 2.182-.573c.978.58 1.911.928 3.145.929 3.178 0 5.767-2.587 5.768-5.766.001-3.187-2.575-5.77-5.764-5.771zm3.392 8.244c-.144.405-.837.774-1.17.824-.299.045-.677.063-1.092-.069-.252-.08-.575-.187-.988-.365-1.739-.751-2.874-2.502-2.961-2.617-.087-.116-.708-.94-.708-1.793s.448-1.273.607-1.446c.159-.173.346-.217.462-.217l.332.006c.106.005.249-.04.39.298.144.347.491 1.2.534 1.287.043.087.072.188.014.304-.058.116-.087.188-.173.289l-.26.304c-.087.086-.177.18-.076.354.101.174.449.741.964 1.201.662.591 1.221.774 1.394.86s.274.072.376-.043c.101-.116.433-.506.549-.68.116-.173.231-.145.39-.087s1.011.477 1.184.564.289.13.332.202c.045.072.045.419-.1.824zM12 2C6.477 2 2 6.477 2 12s4.477 10 10 10 10-4.477 10-10S17.523 2 12 2z"/></svg>
+              </a>
+              <!-- GitHub -->
+              <a href="#contato" aria-label="GitHub" class="w-9 h-9 rounded-lg bg-[#192132] hover:bg-blue-600 border border-[#263147] hover:border-blue-500 text-slate-300 hover:text-white flex items-center justify-center transition">
+                <svg class="w-4 h-4 fill-current" viewBox="0 0 24 24"><path d="M12 2A10 10 0 0 0 2 12c0 4.42 2.87 8.17 6.84 9.5.5.08.66-.23.66-.5v-1.69c-2.77.6-3.36-1.34-3.36-1.34-.46-1.16-1.11-1.47-1.11-1.47-.91-.62.07-.6.07-.6 1 .07 1.53 1.03 1.53 1.03.87 1.52 2.34 1.07 2.91.83.09-.65.35-1.09.63-1.34-2.22-.25-4.55-1.11-4.55-4.92 0-1.11.38-2 1.03-2.71-.1-.25-.45-1.29.1-2.64 0 0 .84-.27 2.75 1.02.79-.22 1.65-.33 2.5-.33.85 0 1.71.11 2.5.33 1.91-1.29 2.75-1.02 2.75-1.02.55 1.35.2 2.39.1 2.64.65.71 1.03 1.6 1.03 2.71 0 3.82-2.34 4.66-4.57 4.91.36.31.69.92.69 1.85V21c0 .27.16.59.67.5C19.14 20.16 22 16.42 22 12A10 10 0 0 0 12 2z"/></svg>
+              </a>
+              <!-- YouTube -->
+              <a href="#contato" aria-label="YouTube" class="w-9 h-9 rounded-lg bg-[#192132] hover:bg-blue-600 border border-[#263147] hover:border-blue-500 text-slate-300 hover:text-white flex items-center justify-center transition">
+                <svg class="w-4 h-4 fill-current" viewBox="0 0 24 24"><path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/></svg>
+              </a>
+            </div>
+          </div>
+
+          <!-- Coluna 3: Acesso Rápido & Orçamento -->
+          <div class="pt-8 md:pt-0 md:pl-10 flex flex-col justify-between">
+            <div>
+              <h3 class="text-lg font-bold text-white mb-4">Links Rápidos</h3>
+              <ul class="space-y-2.5 text-sm text-slate-400">
+                <li v-for="item in navLinks" :key="item.href">
+                  <a :href="item.href" class="hover:text-blue-400 transition">{{ item.label }}</a>
+                </li>
+              </ul>
+            </div>
+
+            <div class="mt-6">
+              <button
+                @click="openContactModal()"
+                class="w-full sm:w-auto px-5 py-2.5 rounded-xl bg-blue-600/15 hover:bg-blue-600 text-blue-400 hover:text-white border border-blue-500/40 text-sm font-semibold transition cursor-pointer"
+              >
+                Iniciar um projeto
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Barra Inferior com Copyright Centralizado -->
+        <div class="border-t border-[#263147] pt-8 text-center">
+          <p class="text-sm text-slate-400">
+            © 2025 Phelipe Curty
+          </p>
+        </div>
+      </div>
+    </footer>
+
+    <!-- ==================== BOTÃO FLUTUANTE VOLTAR AO TOPO ==================== -->
+    <transition
+      enter-active-class="transition duration-200 ease-out"
+      enter-from-class="opacity-0 scale-90"
+      enter-to-class="opacity-100 scale-100"
+      leave-active-class="transition duration-150 ease-in"
+      leave-from-class="opacity-100 scale-100"
+      leave-to-class="opacity-0 scale-90"
+    >
+      <button
+        v-show="showScrollTop"
+        @click="scrollToTop"
+        aria-label="Voltar ao topo"
+        class="fixed bottom-6 right-6 z-30 w-11 h-11 rounded-xl bg-[#192132] hover:bg-blue-600 border border-[#263147] hover:border-blue-500 text-slate-200 hover:text-white flex items-center justify-center shadow-xl transition-all duration-200 cursor-pointer"
+      >
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M5 15l7-7 7 7" />
+        </svg>
+      </button>
+    </transition>
+
+    <!-- ==================== MODAL INTERATIVO (PROJETOS, ARTIGOS E CONTATO) ==================== -->
+    <transition
+      enter-active-class="transition duration-200 ease-out"
+      enter-from-class="opacity-0"
+      enter-to-class="opacity-100"
+      leave-active-class="transition duration-150 ease-in"
+      leave-from-class="opacity-100"
+      leave-to-class="opacity-0"
+    >
+      <div
+        v-if="activeModal"
+        @click.self="closeModal"
+        class="fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4"
+      >
+        <div class="bg-[#192132] border border-[#263147] rounded-2xl max-w-xl w-full p-6 sm:p-8 shadow-2xl relative max-h-[90vh] overflow-y-auto">
+          <!-- Botão Fechar -->
+          <button
+            @click="closeModal"
+            aria-label="Fechar modal"
+            class="absolute top-5 right-5 w-9 h-9 rounded-xl bg-[#131926] hover:bg-[#1f293d] border border-[#263147] text-slate-400 hover:text-white flex items-center justify-center transition cursor-pointer"
+          >
+            ✕
+          </button>
+
+          <!-- MODO 1: Detalhes de Projeto ou Leitura Completa de Post -->
+          <div v-if="activeModal === 'detail' && selectedItem">
+            <span class="inline-block px-3 py-1 rounded-full bg-blue-600/20 text-blue-400 text-xs font-semibold mb-3">
+              {{ selectedType === 'project' ? selectedItem.category : selectedItem.tag }}
+            </span>
+
+            <h3 class="text-2xl font-bold text-white pr-8">
+              {{ selectedItem.fullTitle || selectedItem.title }}
+            </h3>
+
+            <div v-if="selectedType === 'blog'" class="mt-2 flex items-center gap-3 text-xs text-slate-400">
+              <span>Por <strong class="text-slate-200">{{ selectedItem.author }}</strong></span>
+              <span>•</span>
+              <span>{{ selectedItem.date }}</span>
+            </div>
+
+            <div v-if="selectedItem.image" class="mt-5 rounded-xl overflow-hidden border border-[#263147] h-48">
+              <img
+                :src="selectedItem.image"
+                :alt="selectedItem.title"
+                @error="handleImageError($event, selectedItem.title)"
+                class="w-full h-full object-cover"
+              />
+            </div>
+
+            <p class="mt-5 text-sm sm:text-base text-slate-300 leading-relaxed">
+              {{ selectedItem.fullContent || selectedItem.description }}
+            </p>
+
+            <div v-if="selectedItem.techs" class="mt-5">
+              <p class="text-xs font-semibold uppercase tracking-wider text-slate-400 mb-2">Tecnologias aplicadas</p>
+              <div class="flex flex-wrap gap-2">
+                <span
+                  v-for="tech in selectedItem.techs"
+                  :key="tech"
+                  class="px-3 py-1 rounded-lg bg-[#131926] border border-[#263147] text-xs text-blue-400 font-medium"
+                >
+                  {{ tech }}
+                </span>
+              </div>
+            </div>
+
+            <div class="mt-7 pt-5 border-t border-[#263147] flex flex-col sm:flex-row justify-end gap-3">
+              <button
+                @click="closeModal"
+                class="px-5 py-2.5 rounded-xl bg-[#131926] hover:bg-[#1f293d] text-slate-300 text-sm font-medium transition cursor-pointer"
+              >
+                Fechar
+              </button>
+              <button
+                @click="openContactModal(selectedItem.fullTitle || selectedItem.title)"
+                class="px-5 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold transition shadow-lg shadow-blue-600/25 cursor-pointer"
+              >
+                {{ selectedType === 'project' ? 'Quero um projeto assim' : 'Falar com especialista' }}
+              </button>
+            </div>
+          </div>
+
+          <!-- MODO 2: Formulário de Contato -->
+          <div v-else-if="activeModal === 'contact'">
+            <span class="inline-block px-3 py-1 rounded-full bg-blue-600/20 text-blue-400 text-xs font-semibold mb-3">
+              Contato Rápido
+            </span>
+            <h3 class="text-2xl font-bold text-white">
+              Comece seu projeto com a You.tec
+            </h3>
+            <p class="mt-1.5 text-sm text-slate-400">
+              Preencha os campos abaixo e retornaremos em breve.
+            </p>
+
+            <form @submit.prevent="submitContactForm" class="mt-6 space-y-4">
+              <div>
+                <label class="block text-xs font-semibold uppercase tracking-wider text-slate-300 mb-1.5">Nome</label>
+                <input
+                  v-model="contactForm.name"
+                  type="text"
+                  required
+                  placeholder="Seu nome completo"
+                  class="w-full px-4 py-3 rounded-xl bg-[#131926] border border-[#263147] focus:border-blue-500 focus:outline-none text-sm text-white placeholder-slate-500"
+                />
+              </div>
+
+              <div>
+                <label class="block text-xs font-semibold uppercase tracking-wider text-slate-300 mb-1.5">Email ou WhatsApp</label>
+                <input
+                  v-model="contactForm.contact"
+                  type="text"
+                  required
+                  placeholder="seu@email.com ou (21) 99999-9999"
+                  class="w-full px-4 py-3 rounded-xl bg-[#131926] border border-[#263147] focus:border-blue-500 focus:outline-none text-sm text-white placeholder-slate-500"
+                />
+              </div>
+
+              <div>
+                <label class="block text-xs font-semibold uppercase tracking-wider text-slate-300 mb-1.5">Serviço</label>
+                <select
+                  v-model="contactForm.service"
+                  class="w-full px-4 py-3 rounded-xl bg-[#131926] border border-[#263147] focus:border-blue-500 focus:outline-none text-sm text-white"
+                >
+                  <option value="Web Apps">Web Apps</option>
+                  <option value="Consultorias">Consultorias</option>
+                  <option value="Design">Design</option>
+                  <option value="APIs, Integrações e Banco de dados">APIs, Integrações e Banco de dados</option>
+                  <option value="Midias Sociais">Midias Sociais</option>
+                </select>
+              </div>
+
+              <div>
+                <label class="block text-xs font-semibold uppercase tracking-wider text-slate-300 mb-1.5">Mensagem</label>
+                <textarea
+                  v-model="contactForm.message"
+                  rows="3"
+                  required
+                  placeholder="Descreva sua necessidade..."
+                  class="w-full px-4 py-3 rounded-xl bg-[#131926] border border-[#263147] focus:border-blue-500 focus:outline-none text-sm text-white placeholder-slate-500"
+                ></textarea>
+              </div>
+
+              <div class="pt-2 flex justify-end gap-3">
+                <button
+                  type="button"
+                  @click="closeModal"
+                  class="px-5 py-2.5 rounded-xl bg-[#131926] hover:bg-[#1f293d] text-slate-300 text-sm font-medium transition cursor-pointer"
+                >
+                  Cancelar
+                </button>
+                <button
+                  type="submit"
+                  class="px-6 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold transition shadow-lg shadow-blue-600/30 cursor-pointer"
+                >
+                  Enviar mensagem
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      </div>
+    </transition>
+
+    <!-- ==================== NOTIFICAÇÃO TOAST ==================== -->
+    <transition
+      enter-active-class="transition duration-200 ease-out"
+      enter-from-class="opacity-0 translate-y-2"
+      enter-to-class="opacity-100 translate-y-0"
+      leave-active-class="transition duration-150 ease-in"
+      leave-from-class="opacity-100 translate-y-0"
+      leave-to-class="opacity-0 translate-y-2"
+    >
+      <div
+        v-if="toastMessage"
+        class="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 bg-[#192132] border border-blue-500/60 text-white px-5 py-3 rounded-xl shadow-2xl flex items-center gap-3 text-sm font-medium"
+      >
+        <span class="w-2.5 h-2.5 rounded-full bg-blue-500"></span>
+        <span>{{ toastMessage }}</span>
+      </div>
+    </transition>
+
+  </div>
+
+  <!-- ==================== LÓGICA VUE.JS 3 ==================== -->
+  <script>
+    const { createApp, ref, computed, onMounted, onUnmounted } = Vue;
+
+    createApp({
+      setup() {
+        const mobileMenuOpen = ref(false);
+        const isScrolled = ref(false);
+        const showScrollTop = ref(false);
+
+        const navLinks = [
+          { label: 'Home', href: '#home' },
+          { label: 'Serviços', href: '#servicos' },
+          { label: 'Portfolio', href: '#portfolio' },
+          { label: 'Blog', href: '#blog' }
+        ];
+
+        // 5 Serviços exatos
+        const services = ref([
+          {
+            id: 1,
+            icon: 'hexagon',
+            title: 'Web Apps',
+            description: 'Somos especializados na criação de sistemas, sites e apps.'
+          },
+          {
+            id: 2,
+            icon: 'layers',
+            title: 'Consultorias',
+            description: 'Oferecemos consultorias personalizadas e implementações tecnológicas com o objetivo de otimizar o seu negócio.'
+          },
+          {
+            id: 3,
+            icon: 'design',
+            title: 'Design',
+            description: 'Criamos designs únicos e funcionais de acordo com a identidade visual do seu negócio.'
+          },
+          {
+            id: 4,
+            icon: 'cloud-api',
+            title: 'APIs, Integrações e Banco de dados',
+            description: 'Desenhamos e implementamos APIs e integrações para conectar seus sistemas e bancos de dados.'
+          },
+          {
+            id: 5,
+            icon: 'social',
+            title: 'Midias Sociais',
+            description: 'Criamos e gerenciamos perfis nas principais mídias sociais, conectando seu público-alvo.'
+          }
+        ]);
+
+        // 5 Projetos do Portfólio
+        const selectedCategory = ref('Todos');
+        const portfolioCategories = ['Todos', 'E-commerce', 'SaaS / Web', 'Ferramentas', 'Portfólio'];
+
+        const projects = ref([
+          {
+            id: 1,
+            title: 'Shop.You',
+            description: 'Loja virtual para vendas online.',
+            category: 'E-commerce',
+            bannerType: 'shopyou',
+            bannerBg: 'bg-gradient-to-br from-[#131926] via-[#192132] to-blue-950/50',
+            fullContent: 'Plataforma de e-commerce minimalista e responsiva desenvolvida para vendas online com gestão de catálogo, carrinho inteligente e checkout otimizado.',
+            techs: ['Vue.js', 'Tailwind CSS', 'Node.js', 'API REST']
+          },
+          {
+            id: 2,
+            title: 'Card.You',
+            description: 'Cartão de visitas virtual.',
+            category: 'SaaS / Web',
+            bannerType: 'cardyou',
+            bannerBg: 'bg-gradient-to-br from-[#131926] to-[#192132]',
+            fullContent: 'Cartão de visitas virtual interativo (Card.tec) com links diretos, QR Code compartilhável e identidade visual personalizada.',
+            techs: ['Vue.js', 'Tailwind CSS', 'PWA']
+          },
+          {
+            id: 3,
+            title: 'Start You',
+            description: 'Página Inicial Customizável.',
+            category: 'SaaS / Web',
+            bannerType: 'startyou',
+            bannerBg: 'bg-gradient-to-br from-slate-900 via-[#131926] to-blue-950/60',
+            fullContent: 'Página inicial customizável (Start tec) com atalhos rápidos, organização por categorias e interface dark moderna para produtividade.',
+            techs: ['Vue 3', 'JavaScript', 'LocalStorage']
+          },
+          {
+            id: 4,
+            title: 'Teste Tudo',
+            description: 'Plataforma de teste de hardware de computadores e celulares.',
+            category: 'Ferramentas',
+            bannerType: 'testetudo',
+            bannerBg: 'bg-gradient-to-br from-[#131926] via-[#192132] to-blue-900/30',
+            fullContent: 'Plataforma web para testar teclado, mouse, tela, áudio, microfone, câmera e sensores de computadores e celulares diretamente no navegador.',
+            techs: ['Web APIs', 'Vue.js', 'HTML5']
+          },
+          {
+            id: 5,
+            title: 'Phelipe Curty',
+            description: 'Portifólio, Experiência e Currículo.',
+            category: 'Portfólio',
+            bannerType: 'phelipe',
+            bannerBg: 'bg-[#131926]',
+            fullContent: 'Portfólio profissional com apresentação de trajetória, projetos desenvolvidos, habilidades técnicas e currículo interativo.',
+            techs: ['Vue.js', 'Tailwind CSS', 'SVG']
+          }
+        ]);
+
+        const filteredProjects = computed(() => {
+          if (selectedCategory.value === 'Todos') return projects.value;
+          return projects.value.filter(p => p.category === selectedCategory.value);
+        });
+
+        // 5 Artigos do Blog e Notícias
+        const showAllPosts = ref(true);
+        const blogPosts = ref([
+          {
+            id: 1,
+            title: 'A Inteligência Artificial está mud...',
+            fullTitle: 'A Inteligência Artificial está mudando a TI',
+            excerpt: 'A IA está elevando o TI de área operacio...',
+            author: 'Phelipe Curty',
+            date: '14/01/2026',
+            tag: 'Inteligência Artificial',
+            image: 'https://images.unsplash.com/photo-1551288049-bebda4e38f71?auto=format&fit=crop&w=800&q=80',
+            fallbackText: 'IA+na+TI',
+            fullContent: 'A IA está elevando o TI de área operacional para estratégica. Com automação de processos, análise preditiva e copilotos inteligentes, as equipes de tecnologia passaram a liderar a inovação e a geração direta de valor para os negócios.'
+          },
+          {
+            id: 2,
+            title: 'Cibersegurança pode se tornar',
+            fullTitle: 'Cibersegurança pode se tornar o maior desafio da era da IA',
+            excerpt: 'A IA está impulsionando a cibersegurança...',
+            author: 'Phelipe Curty',
+            date: '14/01/2026',
+            tag: 'Cibersegurança',
+            image: 'https://images.unsplash.com/photo-1550751827-4bd374c3f58b?auto=format&fit=crop&w=800&q=80',
+            fallbackText: 'Ciberseguranca',
+            fullContent: 'A IA está impulsionando a cibersegurança com detecção preditiva de ameaças em tempo real, mas também exige arquiteturas resilientes, autenticação robusta e monitoramento contínuo contra ataques automatizados.'
+          },
+          {
+            id: 3,
+            title: 'Execute com atalhos de teclado',
+            fullTitle: 'Execute com atalhos de teclado',
+            excerpt: 'Execute com atalhos de teclado',
+            author: 'Phelipe Curty',
+            date: '07/01/2026',
+            tag: 'Produtividade',
+            image: 'https://images.unsplash.com/photo-1498050108023-c5249f4df085?auto=format&fit=crop&w=800&q=80',
+            fallbackText: 'Atalhos+de+Teclado',
+            fullContent: 'Aprenda a configurar e utilizar atalhos de teclado personalizados no seu ambiente de desenvolvimento para executar tarefas repetitivas com agilidade e manter o fluxo de trabalho contínuo.'
+          },
+          {
+            id: 4,
+            title: 'Principais FrameWorks do Merc...',
+            fullTitle: 'Principais FrameWorks do Mercado',
+            excerpt: 'Conheça os principais frameworks e suas ...',
+            author: 'Phelipe Curty',
+            date: '19/08/2025',
+            tag: 'Desenvolvimento',
+            image: 'https://images.unsplash.com/photo-1517694712202-14dd9538aa97?auto=format&fit=crop&w=800&q=80',
+            fallbackText: 'Frameworks',
+            fullContent: 'Conheça os principais frameworks e suas características para desenvolvimento web moderno, incluindo Vue.js, React, Angular e Node.js, entendendo quando aplicar cada solução.'
+          },
+          {
+            id: 5,
+            title: 'Salve Comandos de Terminal',
+            fullTitle: 'Salve Comandos de Terminal',
+            excerpt: 'Execute com atalhos de teclado',
+            author: 'Phelipe Curty',
+            date: '23/01/2025',
+            tag: 'Terminal & CLI',
+            image: 'https://images.unsplash.com/photo-1526374965328-7f61d4dc18c5?auto=format&fit=crop&w=800&q=80',
+            fallbackText: 'Comandos+Terminal',
+            fullContent: 'Organize e salve seus comandos de terminal mais utilizados com aliases e atalhos rápidos para acelerar rotinas de Git, servidores e deploy.'
+          }
+        ]);
+
+        const visibleBlogPosts = computed(() => {
+          return showAllPosts.value ? blogPosts.value : blogPosts.value.slice(0, 3);
+        });
+
+        // Modais e Toast
+        const activeModal = ref(null);
+        const selectedItem = ref(null);
+        const selectedType = ref('project');
+        const toastMessage = ref('');
+
+        const contactForm = ref({
+          name: '',
+          contact: '',
+          service: 'Web Apps',
+          message: ''
+        });
+
+        const showToast = (msg) => {
+          toastMessage.value = msg;
+          setTimeout(() => {
+            toastMessage.value = '';
+          }, 3500);
+        };
+
+        const openDetailModal = (item, type) => {
+          selectedItem.value = item;
+          selectedType.value = type;
+          activeModal.value = 'detail';
+        };
+
+        const openContactModal = (subject = '') => {
+          if (subject) {
+            contactForm.value.message = `Olá! Tenho interesse em: ${subject}.`;
+          }
+          activeModal.value = 'contact';
+        };
+
+        const closeModal = () => {
+          activeModal.value = null;
+        };
+
+        const submitContactForm = () => {
+          showToast(`Obrigado, ${contactForm.value.name}! Mensagem enviada.`);
+          contactForm.value = { name: '', contact: '', service: 'Web Apps', message: '' };
+          closeModal();
+        };
+
+        const copyEmail = () => {
+          const email = 'curtytech@gmail.com';
+          const tempInput = document.createElement('input');
+          tempInput.value = email;
+          document.body.appendChild(tempInput);
+          tempInput.select();
+          try {
+            document.execCommand('copy');
+            showToast('E-mail copiado: curtytech@gmail.com');
+          } catch (e) {
+            showToast('E-mail: curtytech@gmail.com');
+          }
+          document.body.removeChild(tempInput);
+        };
+
+        const handleImageError = (event, text) => {
+          event.target.src = `https://placehold.co/800x450/192132/60a5fa?text=${encodeURIComponent(text || 'You.tec')}`;
+        };
+
+        const scrollToTop = () => {
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        };
+
+        const handleScroll = () => {
+          isScrolled.value = window.scrollY > 30;
+          showScrollTop.value = window.scrollY > 400;
+        };
+
+        onMounted(() => {
+          window.addEventListener('scroll', handleScroll);
+          handleScroll();
+        });
+
+        onUnmounted(() => {
+          window.removeEventListener('scroll', handleScroll);
+        });
+
+        return {
+          mobileMenuOpen,
+          isScrolled,
+          showScrollTop,
+          navLinks,
+          services,
+          portfolioCategories,
+          selectedCategory,
+          filteredProjects,
+          showAllPosts,
+          visibleBlogPosts,
+          activeModal,
+          selectedItem,
+          selectedType,
+          contactForm,
+          toastMessage,
+          openDetailModal,
+          openContactModal,
+          closeModal,
+          submitContactForm,
+          copyEmail,
+          handleImageError,
+          scrollToTop
+        };
+      }
+    }).mount('#app');
+  </script>
+</body>
+</html>
