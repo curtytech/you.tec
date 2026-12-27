@@ -1,84 +1,76 @@
 <!DOCTYPE html>
-<html lang="pt-BR" class="scroll-smooth">
+<html lang="en">
+
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>You.tec — Soluções Digitais</title>
-  <link rel="icon" type="image/svg+xml" href="./src/assets/youtec-logo.svg" />
-  <link rel="icon" type="image/png" href="./src/assets/youtec-logo.png" />
-  <link rel="apple-touch-icon" href="./src/assets/youtec-logo.png" />
-
-  <!-- Fonte Inter via Google Fonts -->
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css" />
-
-  <!-- Tailwind CSS via CDN -->
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>You.tec</title>
   <script src="https://cdn.tailwindcss.com"></script>
+  <script src="./curty.js"></script>
   <script>
-    tailwind.config = {
-      theme: {
-        extend: {
-          fontFamily: {
-            sans: ['Inter', 'sans-serif'],
-          },
-          colors: {
-            darkbase: '#131926',
-            darkcard: '#192132',
-            darkhover: '#1f293d',
-            darkborder: '#263147',
-          },
-          animation: {
-            'float': 'float 6s ease-in-out infinite',
-            'float-delayed': 'float 6s ease-in-out 2.5s infinite',
-          },
-          keyframes: {
-            float: {
-              '0%, 100%': { transform: 'translateY(0px)' },
-              '50%': { transform: 'translateY(-10px)' },
-            }
-          }
-        }
-      }
-    }
+    tailwind.config = { theme: { extend: { colors: { ink: '#19251f', muted: '#78847d', paper: '#f5f7f4', line: '#e8ece8', forest: '#1c4b3b', lime: '#c8f169' }, fontFamily: { sans: ['Inter', 'ui-sans-serif', 'system-ui'] } } } };
   </script>
-
-  <!-- Evita flash de conteúdo antes do Vue montar os componentes -->
-  <style>
-    [v-cloak] { display: none; }
-  </style>
-
-  <!-- Vue.js 3 via CDN -->
-  <script src="https://unpkg.com/vue@3/dist/vue.global.prod.js"></script>
+  <link rel="stylesheet" type="text/css"
+    href="https://cdn.jsdelivr.net/npm/@phosphor-icons/web@2.1.1/src/regular/style.css" />
+  <link rel="stylesheet" type="text/css"
+    href="https://cdn.jsdelivr.net/npm/@phosphor-icons/web@2.1.1/src/fill/style.css" />
 </head>
-<body class="bg-[#131926] text-white font-sans antialiased overflow-x-hidden selection:bg-blue-600 selection:text-white">
-  <!-- Estrutura Principal do Site (cada tag abaixo corresponde a um arquivo em src/components/*.html) -->
-  <div id="app" v-cloak class="min-h-screen flex flex-col relative">
-    <!-- Cabeçalho fixo -->
-    <site-navbar></site-navbar>
 
-    <!-- Conteúdo principal -->
-    <main class="flex-1">
-      <site-hero></site-hero>
-      <site-services></site-services>
-      <site-projects></site-projects>
-      <site-blog></site-blog>
-    </main>
+<body>
+  <header class="fixed left-1/2 top-0 z-50 flex w-full max-w-[1300px] -translate-x-1/2 items-center justify-between px-4 dark:bg-transparent">
+    <div class="flex items-center ">
+      <img src="assets/img/youtec-logo/youtec-logo.png" style="width: 120px" alt="">
+    </div>
+    <nav class="hidden sm:inline-block">
+      <ul class="flex gap-3 md:gap-5 lg:gap-10">
+        <li class="uppercase font-bold text-base text-white"><a href="#about">Sobre</a></li>
+        <li class="uppercase font-bold text-base text-white"><a href="#services">Serviços</a></li>
+        <li class="uppercase font-bold text-base text-white"><a href="#projects">Projetos</a></li>
+        <li class="uppercase font-bold text-base text-white"><a href="#contact">Contato</a></li>
+      </ul>
+    </nav>
+    <div class="hidden sm:flex gap-3 md:gap-5 lg:gap-9">
+      <button
+        class="font-bold text-base rounded-lg py-1 px-3 md:py-2 lg:py-4 md:px-4 lg:px-7 text-white bg-blue-600">
+        You.tec
+      </button>
+    </div>
+    <button class="sm:hidden inline-block">
+      <!-- <i class="ph ph-arrow-down"></i> -->
+    </button>
+  </header>
 
-    <!-- Rodapé -->
-    <site-footer></site-footer>
-
-    <!-- Componentes flutuantes e modais -->
-    <site-back-to-top></site-back-to-top>
-    <site-detail-modal></site-detail-modal>
-    <site-contact-modal></site-contact-modal>
-    <site-toast></site-toast>
+  <div id="hero-root">
+    <hero />
   </div>
 
-  <!-- 1. Dados usados pelas listas Vue (v-for) -->
-  <script src="./src/data/siteData.js"></script>
-  <!-- 2. Carregador dos componentes HTML e inicialização do Vue -->
-  <script src="./src/app.js"></script>
+  <div id="services-root">
+    <services-list></services-list>
+  </div>
+
+  <div id="portifolioList-root">
+    <portifolioList></portifolioList>
+  </div>
+
+  <div id="services-root">
+    <services></services>
+  </div>
+
+
+
+  <script src="./components/hero.js"></script>
+  <script src="./components/services.js"></script>
+  <script src="./components/footer.js"></script>
+  <script src="./components/portifolioList.js"></script>
+  <script src="./components/services.js"></script>
+  <script>
+    curty.mountComponents('#hero-root');
+    curty.mountComponents('#services-root');
+    curty.mountComponents('#portifolioList-root');
+    curty.mountComponents('#services-root');
+    curty.mountComponents('#footer-root');
+  </script>
+
 </body>
+
 </html>
