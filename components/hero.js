@@ -2,7 +2,7 @@
     const curty = global.curty;
 
     curty.component('hero', (props) => `
-    <section class="relative min-h-screen flex items-center justify-center bg-gray-900">
+    <section class="relative min-h-screen flex items-center justify-center bg-gray-900" id="about">
         <div class="absolute inset-0 bg-cover bg-center bg-no-repeat opacity-20" style="background-image: url('./assets/img/you_hero.avif')"></div>
 
         <div class="absolute inset-0 bg-blue-900 opacity-5"></div>

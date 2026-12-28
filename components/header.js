@@ -1,0 +1,36 @@
+(function (global) {
+  const curty = global.curty;
+
+  curty.component('header-component', () => {
+    const header = curty.data && curty.data.count;
+    if (!Array.isArray(header)) {
+      throw new TypeError('Os dados de estatísticas não foram carregados');
+    }
+
+    return `
+       <header class="fixed left-1/2 top-0 z-50 flex w-full max-w-[1300px] -translate-x-1/2 items-center justify-between px-4 dark:bg-transparent" id="home">
+        <div class="flex items-center ">
+          <img src="./assets/img/youtec-logo/youtec-logo.png" style="width: 120px" alt="">
+        </div>
+        <nav class="hidden sm:inline-block">
+          <ul class="flex gap-3 md:gap-5 lg:gap-10">
+            <li class="uppercase font-bold text-base text-white"><a href="#home">Início</a></li>
+            <li class="uppercase font-bold text-base text-white"><a href="#about">Sobre</a></li>
+            <li class="uppercase font-bold text-base text-white"><a href="#services">Serviços</a></li>
+            <li class="uppercase font-bold text-base text-white"><a href="#projects">Projetos</a></li>
+            <li class="uppercase font-bold text-base text-white"><a href="#blog">Blog</a></li>
+            <li class="uppercase font-bold text-base text-white"><a href="#contact">Contato</a></li>
+          </ul>
+        </nav>
+        <div class="hidden sm:flex gap-3 md:gap-5 lg:gap-9">
+          <button class="font-bold text-base rounded-lg py-1 px-3 md:py-2 lg:py-4 md:px-4 lg:px-7 text-white bg-blue-600">
+            You.tec
+          </button>
+        </div>
+        <button class="sm:hidden inline-block">
+          <i class="ph ph-arrow-down"></i>
+        </button>
+      </header>
+    `;
+  });
+})(window);
