@@ -8,7 +8,7 @@
     }
 
     return `
-       <header class="fixed left-1/2 top-0 z-50 flex w-full max-w-[1300px] -translate-x-1/2 items-center justify-between px-4 dark:bg-transparent" id="home">
+       <header class="fixed left-1/2 top-0 z-50 flex w-full max-w-[1300px] -translate-x-1/2 items-center justify-between px-4 transition-colors duration-300 rounded-lg" id="home">
         <div class="flex items-center ">
           <img src="./assets/img/youtec-logo/youtec-logo.png" style="width: 120px" alt="">
         </div>
@@ -32,5 +32,19 @@
         </button>
       </header>
     `;
+  });
+
+  curty.onPageLoad(() => {
+    const header = document.getElementById('home');
+    if (!header) return;
+
+    const updateBackground = () => {
+      const scrolled = window.scrollY > 0;
+      header.classList.toggle('bg-[#020d2a]/50', scrolled);
+      header.classList.toggle('backdrop-blur-sm', scrolled);
+    };
+
+    updateBackground();
+    window.addEventListener('scroll', updateBackground, { passive: true });
   });
 })(window);

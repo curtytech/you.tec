@@ -13,23 +13,20 @@
   curty.component('footer-component', () => `
     <footer aria-label="Rodapé" class="border-t border-white/10 bg-[#020d2a] px-4 py-12 text-white sm:px-6 lg:py-14">
       <div class="mx-auto max-w-7xl">
-        <div class="grid gap-10 sm:grid-cols-2 lg:grid-cols-4">
+        <div class="grid gap-10 sm:grid-cols-2 lg:grid-cols-6">
           <div class="sm:col-span-2">
             <a href="#home" aria-label="You.tec - início" class="inline-flex">
-              <img src="./assets/img/youtec-logo/youtec-logo.png" alt="You.tec" width="80" height="80" class="h-20 w-20 object-contain">
+              <img src="./assets/img/youtec-logo/youtec-logo.png" alt="You.tec" class="h-32 w-32 object-contain">
             </a>
             <p class="mt-4 max-w-md text-slate-400">
               Soluções digitais, sistemas e experiências feitas para conectar pessoas e negócios.
-            </p>
-            <a href="mailto:curtytech@gmail.com" class="mt-5 inline-flex font-semibold text-blue-400 transition-colors hover:text-blue-300">
-              Fale com a gente
-            </a>
+            </p>           
           </div>
 
-          <div>
+          <div class="sm:col-span-2">
             <h2 class="text-base font-bold">Contato</h2>
             <address class="mt-4 flex flex-col gap-3 not-italic">
-              <a href="tel:+5521986342478" class="text-slate-400 transition-colors hover:text-white">
+              <a href="https://wa.me/5521986342478" target="_blank" rel="noopener noreferrer" class="text-slate-400 transition-colors hover:text-white">
                 +55 (21) 98634-2478
               </a>
               <a href="mailto:curtytech@gmail.com" class="break-words text-slate-400 transition-colors hover:text-white">
@@ -38,7 +35,7 @@
             </address>
           </div>
 
-          <div>
+          <div class="sm:col-span-2">
             <h2 class="text-base font-bold">Redes sociais</h2>
             <ul class="mt-4 flex flex-wrap gap-3">
               ${socialLinks.map((social) => `
@@ -48,7 +45,7 @@
                     target="_blank"
                     rel="noopener noreferrer"
                     aria-label="${curty.escapeHtml(social.name)}"
-                    class="inline-flex h-10 w-10 items-center justify-center rounded-lg bg-[#0a1937] text-slate-300 transition-colors hover:bg-blue-600 hover:text-white"
+                    class="animate animate-pulse inline-flex h-10 w-10 items-center justify-center rounded-lg bg-[#0a1937] text-slate-300 transition-colors hover:bg-blue-600 hover:text-white"
                   >
                     <i aria-hidden="true" class="ph ${curty.escapeHtml(social.icon)} text-xl"></i>
                   </a>
