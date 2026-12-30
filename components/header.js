@@ -2,6 +2,7 @@
   const curty = global.curty;
 
   curty.component('header-component', () => {
+    const homePage = global.location.pathname.endsWith('/blog.html') ? './index.html' : '';
     const header = curty.data && curty.data.count;
     if (!Array.isArray(header)) {
       throw new TypeError('Os dados de estatísticas não foram carregados');
@@ -14,12 +15,12 @@
         </div>
         <nav class="hidden sm:inline-block">
           <ul class="flex gap-3 md:gap-5 lg:gap-10">
-            <li class="uppercase font-bold text-base text-white"><a href="#home">Início</a></li>
-            <li class="uppercase font-bold text-base text-white"><a href="#about">Sobre</a></li>
-            <li class="uppercase font-bold text-base text-white"><a href="#services">Serviços</a></li>
-            <li class="uppercase font-bold text-base text-white"><a href="#projects">Projetos</a></li>
-            <li class="uppercase font-bold text-base text-white"><a href="#blog">Blog</a></li>
-            <li class="uppercase font-bold text-base text-white"><a href="#contact">Contato</a></li>
+            <li class="uppercase font-bold text-base text-white"><a href="${homePage}#home">Início</a></li>
+            <li class="uppercase font-bold text-base text-white"><a href="${homePage}#about">Sobre</a></li>
+            <li class="uppercase font-bold text-base text-white"><a href="${homePage}#services">Serviços</a></li>
+            <li class="uppercase font-bold text-base text-white"><a href="${homePage}#projects">Projetos</a></li>
+            <li class="uppercase font-bold text-base text-white"><a href="./blog.html">Blog</a></li>
+            <li class="uppercase font-bold text-base text-white"><a href="${homePage}#contact">Contato</a></li>
           </ul>
         </nav>
         <div class="hidden sm:flex gap-3 md:gap-5 lg:gap-9">

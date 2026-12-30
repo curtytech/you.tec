@@ -10,12 +10,15 @@
     { name: 'YouTube', href: 'https://www.youtube.com/@Phelipe-Curty', icon: 'ph-youtube-logo' }
   ];
 
-  curty.component('footer-component', () => `
+  curty.component('footer-component', () => {
+    const homePage = global.location.pathname.endsWith('/blog.html') ? './index.html' : '';
+
+    return `
     <footer aria-label="Rodapé" class="border-t border-white/10 bg-[#020d2a] px-4 py-12 text-white sm:px-6 lg:py-14">
       <div class="mx-auto max-w-7xl">
         <div class="grid gap-10 sm:grid-cols-2 lg:grid-cols-6">
           <div class="sm:col-span-2">
-            <a href="#home" aria-label="You.tec - início" class="inline-flex">
+            <a href="${homePage}#home" aria-label="You.tec - início" class="inline-flex">
               <img src="./assets/img/youtec-logo/youtec-logo.png" alt="You.tec" class="h-32 w-32 object-contain">
             </a>
             <p class="mt-4 max-w-md text-slate-400">
@@ -62,5 +65,6 @@
         </div>
       </div>
     </footer>
-  `);
+    `;
+  });
 })(window);
